@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reconstruct Memories with Narrative Recall</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <p><a href="index.html">← All examples</a></p>
+    <h1>Reconstruct Memories with Narrative Recall</h1>
+    <p> In this exercise, you will be guided through a process to recall a happy memory in detail. After 3 turns, the system will reconstruct your memory in a narrative format. </p>
+
+    <!-- Only for OpenRouter. Paste your key here. Never type it into your code: this site is on GitHub. -->
+    <input id="key" type="password" placeholder="OpenRouter API key (sk-or-...)" />
+
+    <pre id="output"></pre>
+
+    <input id="action" placeholder="Add a description of your memory." />
+    <button id="send">Send</button>
+
+    <!-- Where the model runs. Keep ONE of these three lines. -->
+    <script src="openrouter.js"></script>
+    <!-- <script src="ollama.js"></script> -->
+    <!-- <script type="module" src="webllm.js"></script> -->
+
+    <script src="adventure.js"></script>
+  </body>
+</html>
