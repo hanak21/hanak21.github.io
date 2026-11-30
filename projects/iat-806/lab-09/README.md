@@ -58,8 +58,8 @@ starter/
 ├── story.js
 ├── color.html        example 2
 ├── color.js
-├── adventure.html    example 3
-├── adventure.js
+├── memory.html    example 3
+├── memory.js
 ├── style.css         the same simple style as in class
 ├── openrouter.js     chat(prompt), three ways
 ├── ollama.js
@@ -76,7 +76,7 @@ Read each `.js` file. They're short.
 
 1. **Story** (`story.js`): the same pattern as `agent.js` from class. Two text boxes go into the prompt.
 2. **Color** (`color.js`): the answer changes a p5 sketch. The prompt asks for only one color name. The code checks that it's a real color, then the balls use it in `draw()`.
-3. **Adventure** (`adventure.js`): the model remembers. A model forgets everything between calls, so we keep the whole story in a variable and send all of it every time.
+3. **Memory** (`memory.js`): the model remembers. A model forgets everything between calls, so we keep the whole story in a variable and send all of it every time.
 
 Try each example with a different way of running the model. Notice what changes.
 
