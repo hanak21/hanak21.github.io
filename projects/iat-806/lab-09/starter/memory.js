@@ -1,7 +1,4 @@
-// adventure.js
-// Example 3: the model remembers.
-// A model forgets everything between calls. So we keep the whole story in a variable,
-// and send all of it every time.
+
 
 let memoryprompt = "Recall a happy memory.";
 document.querySelector("#output").textContent = memoryprompt;
