@@ -11,6 +11,7 @@ let lastCommandTime = 0;
 let frogImg;
 let won = false;
 let dots;
+let sparkleSound;
 
 const STEP = 40;
 const R = 10;
@@ -34,6 +35,7 @@ function preload() {
   classifier = ml5.soundClassifier("SpeechCommands18w", { probabilityThreshold: 0.7 });
   fireflyImg = loadImage("firefly.jpg");
   frogImg = loadImage("frog.jpg");
+  sparkleSound = new Audio("sparkle.mp3");
 }
 
 function setup() {
@@ -87,6 +89,7 @@ function gotResult(results) {
 
   x = constrain(x + dx, R, width - R);
   y = constrain(y + dy, R, height - R);
+  playSparkle();
 
 if (touchesWall(x, y) || obstacles.hits(x, y, R)) {
   gameOver = true;
@@ -148,4 +151,9 @@ function drawOverlay(title, buttonText) {
   fill(0);
   textSize(24);
   text(buttonText, BUTTON.x + BUTTON.w / 2, BUTTON.y + BUTTON.h / 2);
+}
+
+function playSparkle() {
+  sparkleSound.currentTime = 0; // restart so rapid moves still play
+  sparkleSound.play().catch(() => {});
 }
