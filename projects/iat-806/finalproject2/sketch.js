@@ -1,0 +1,151 @@
+let classifier;
+let started = false;
+let x, y;
+let gameOver = false;
+let lastMove = 0;
+let label = "click the canvas to start";
+let obstacles;
+let fireflyImg;
+let lastCommand = "";
+let lastCommandTime = 0;
+let frogImg;
+let won = false;
+let dots;
+
+const STEP = 40;
+const R = 10;
+const START_X = 60;
+const START_Y = 460;
+
+const WALLS = [
+  [0, 0, 560, 40], [600, 0, 40, 40], [0, 0, 40, 480], [600, 40, 40, 440],
+  [0, 440, 40, 40], [80, 440, 560, 40],
+  [160, 40, 40, 40], [400, 40, 40, 40], [80, 80, 40, 120], [200, 80, 120, 40],
+  [240, 80, 40, 80], [360, 80, 40, 40], [440, 80, 80, 40], [520, 80, 40, 80],
+  [360, 120, 40, 40], [120, 160, 160, 40], [320, 160, 40, 40], [360, 160, 120, 40],
+  [40, 240, 200, 40], [280, 240, 40, 40], [360, 240, 40, 40], [440, 240, 160, 40],
+  [80, 320, 40, 80], [160, 320, 160, 40], [360, 320, 200, 40], [160, 360, 40, 40],
+  [280, 360, 40, 80], [320, 400, 200, 40],
+];
+
+const BUTTON = { x: 240, y: 280, w: 160, h: 50 };
+
+function preload() {
+  classifier = ml5.soundClassifier("SpeechCommands18w", { probabilityThreshold: 0.7 });
+  fireflyImg = loadImage("firefly.jpg");
+  frogImg = loadImage("frog.jpg");
+}
+
+function setup() {
+  createCanvas(640, 480);
+  resetGame();
+  lastWord = "";
+  obstacles = new ObstacleManager([[140, 120], [380, 220], [300, 300]], 30);
+  dots = new FlickerDots(WALLS, 60);
+}
+
+function resetGame() {
+  x = START_X;
+  y = START_Y;
+  gameOver = false;
+  lastMove = millis();
+  lastCommand = "";
+  won = false;
+}
+
+function mousePressed() {
+ if (gameOver || won) {
+  const inButton =
+    mouseX > BUTTON.x && mouseX < BUTTON.x + BUTTON.w &&
+    mouseY > BUTTON.y && mouseY < BUTTON.y + BUTTON.h;
+  if (inButton) resetGame();
+  return;
+}
+  if (started) return;
+  started = true;
+  classifier.classifyStart(gotResult);
+  label = "listening...";
+}
+
+function gotResult(results) {
+  const word = results[0].label;
+  label = word;
+
+  if (gameOver) return;
+
+  let dx = 0, dy = 0;
+  if (word === "up") dy = -STEP;
+  else if (word === "down") dy = STEP;
+  else if (word === "left") dx = -STEP;
+  else if (word === "right") dx = STEP;
+  else return;
+
+
+  if (word === lastCommand && millis() - lastCommandTime < 1000) return;
+  lastCommand = word;
+  lastCommandTime = millis();
+
+  x = constrain(x + dx, R, width - R);
+  y = constrain(y + dy, R, height - R);
+
+if (touchesWall(x, y) || obstacles.hits(x, y, R)) {
+  gameOver = true;
+} else if (y < 40) {
+  won = true; 
+}
+}
+
+function touchesWall(cx, cy) {
+  for (const [wx, wy, ww, wh] of WALLS) {
+    if (cx + R > wx && cx - R < wx + ww && cy + R > wy && cy - R < wy + wh) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function draw() {
+  background(0,191,255);
+  noStroke();
+
+  fill(0,49,83);
+  for (const [wx, wy, ww, wh] of WALLS) rect(wx, wy, ww, wh);
+  dots.show();
+
+if (!gameOver && !won) {
+  obstacles.update();
+  if (obstacles.hits(x, y, R)) gameOver = true;
+}
+obstacles.show();
+
+  imageMode(CENTER);
+image(fireflyImg, x, y, 30, 30);
+
+  fill(255);
+  textSize(14);
+  textAlign(LEFT, BASELINE);
+  text(label, 50, 462);
+
+if (gameOver) drawOverlay("GAME OVER", "Start Again");
+if (won) drawOverlay("Congratulations,\nyou win!", "Play Again");
+}
+
+function drawOverlay(title, buttonText) {
+  fill(0, 180);
+  rect(0, 0, width, height);
+
+  fill(255);
+  textAlign(CENTER, CENTER);
+  textSize(44);
+  text(title, width / 2, 190);
+
+  const hover =
+    mouseX > BUTTON.x && mouseX < BUTTON.x + BUTTON.w &&
+    mouseY > BUTTON.y && mouseY < BUTTON.y + BUTTON.h;
+  fill(hover ? color(255, 220, 80) : color(255, 200, 0));
+  rect(BUTTON.x, BUTTON.y, BUTTON.w, BUTTON.h, 8);
+
+  fill(0);
+  textSize(24);
+  text(buttonText, BUTTON.x + BUTTON.w / 2, BUTTON.y + BUTTON.h / 2);
+}
