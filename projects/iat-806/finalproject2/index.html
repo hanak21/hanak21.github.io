@@ -1,36 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>Firefly River Maze</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
-  <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
-  <script src="obstacles.js"></script>
-  <script src="sketch.js"></script>
-  
-</head>
-<body>
-  <div class="glow-bits"></div>
+  <head>
+    <meta charset="utf-8" />
+    <title>Firefly River Maze</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital@1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+    <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
+    <script src="obstacles.js"></script>
+    <script src="sketch.js"></script>
+  </head>
+  <body>
+    <div class="glow-bits"></div>
 
+    <script src="obstacles.js"></script>
+    <script src="sketch.js"></script>
 
+    <main>
+      <h1>A Firefly's Journey over a River</h1>
+      <p class="story">
+        Guide the little firefly through the river maze and out into the night.
+        Beware the frogs.
+      </p>
 
-<script src="obstacles.js"></script>
-<script src="sketch.js"></script>
+      <div id="game"></div>
 
-  <main>
-    <h1>A Firefly's Journey over a River</h1>
-    <p class="story">Guide the little firefly through the river maze and out into the night. Beware the frogs.</p>
-
-    <div id="game"></div>
-
-    <p class="help">
-      Click the maze, allow the microphone, then say
-      <b>up</b>, <b>down</b>, <b>left</b> or <b>right</b>.
-      Escape through the gap at the top!
-    </p>
-  </main>
-</body>
+      <p class="help">
+        Click the maze, allow the microphone, then say
+        <b>up</b>, <b>down</b>, <b>left</b> or <b>right</b>. Escape through the
+        gap at the top!
+      </p>
+    </main>
+  </body>
 </html>
