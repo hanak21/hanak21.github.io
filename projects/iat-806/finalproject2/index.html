@@ -1,54 +1,37 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Assignment 1: Count the Fireflies</title>
+<head>
+  <meta charset="utf-8">
+  <title>Firefly River Maze</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+  <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
+  <script src="obstacles.js"></script>
+  <script src="sketch.js"></script>
+  
+</head>
+<body>
+  <div class="glow-bits"></div>
 
-    <!-- Three folders deep, so three levels up to the stylesheet -->
-    <link rel="stylesheet" href="../../../style.css" />
 
 
-
-    <!-- Your code. Keep this line last. -->
-<script src="https://cdn.jsdelivr.net/npm/p5@1/lib/p5.min.js"></script>
-<script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
+<script src="music.js"></script>
 <script src="obstacles.js"></script>
 <script src="sketch.js"></script>
-  </head>
-  <body>
-    <header>
-      <a class="site-name" href="../../../index.html">Hana Kidwai</a>
-      <nav>
-        <a href="../../../index.html">Home</a>
-        <a href="../../index.html">Projects</a>
-      </nav>
-    </header>
 
-    <main>
-      <a class="back" href="../index.html">&larr; IAT 806</a>
+  <main>
+    <h1>A Firefly's Journey over a River</h1>
+    <p class="story">Guide the little firefly through the river maze and out into the night. Beware the frogs.</p>
 
-      <h1>Assignment 1: Count the Fireflies</h1>
-      <p class="tagline">So many fireflies and so many colours.</p>
+    <div id="game"></div>
 
-      <!-- The canvas p5 creates gets placed right here. -->
-      <div id="sketch-holder"></div>
-
-      <h2>Notes</h2>
-      <p>
-        This is a quick activity to test your visual perception by counting some
-        colourful and energetic fireflies. The number of fireflies is calculated
-        with an original function called function fireflyAnswer. Press A to see
-        the answer, but don’t forget to check your cursor first for any bright,
-        flying visitors following after you.
-<a href="https://github.com/hanak21/hanak21.github.io/tree/main/projects/iat-806/assignment1">Link to repo.</a>
-      </p>
-      
-    </main>
-    
-
-    <footer>
-      <p><a href="../index.html">&larr; Back to IAT 806</a></p>
-    </footer>
-  </body>
+    <p class="help">
+      Click the maze, allow the microphone, then say
+      <b>up</b>, <b>down</b>, <b>left</b> or <b>right</b>.
+      Escape through the gap at the top!
+    </p>
+  </main>
+</body>
 </html>

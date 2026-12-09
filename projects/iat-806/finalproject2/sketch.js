@@ -39,11 +39,14 @@ function preload() {
 }
 
 function setup() {
-  createCanvas(640, 480);
+createCanvas(640, 480).parent("game");
   resetGame();
   lastWord = "";
   obstacles = new ObstacleManager([[140, 120], [380, 220], [300, 300]], 30);
   dots = new FlickerDots(WALLS, 60);
+  started = true;
+startMusic();
+classifier.classifyStart(gotResult);
 }
 
 function resetGame() {
