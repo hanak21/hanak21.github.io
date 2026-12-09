@@ -3,7 +3,7 @@ let started = false;
 let x, y;
 let gameOver = false;
 let lastMove = 0;
-let label = "click the canvas to start";
+let label = "listening...";
 let obstacles;
 let fireflyImg;
 let lastCommand = "";
@@ -45,7 +45,7 @@ createCanvas(640, 480).parent("game");
   obstacles = new ObstacleManager([[140, 120], [380, 220], [300, 300]], 30);
   dots = new FlickerDots(WALLS, 60);
   started = true;
-startMusic();
+
 classifier.classifyStart(gotResult);
 }
 
@@ -114,9 +114,11 @@ function draw() {
   background(0,191,255);
   noStroke();
 
+
   fill(0,49,83);
   for (const [wx, wy, ww, wh] of WALLS) rect(wx, wy, ww, wh);
   dots.show();
+  drawFlag();
 
 if (!gameOver && !won) {
   obstacles.update();
@@ -159,4 +161,15 @@ function drawOverlay(title, buttonText) {
 function playSparkle() {
   sparkleSound.currentTime = 0; // restart so rapid moves still play
   sparkleSound.play().catch(() => {});
+}
+
+function drawFlag() {
+  stroke(240, 230, 200);
+  strokeWeight(3);
+  line(568, 38, 568, 4);
+  noStroke();
+  fill(255, 60, 60);
+  triangle(568, 4, 594, 12, 568, 20);
+  fill(255, 215, 0);
+  circle(568, 4, 6);
 }
