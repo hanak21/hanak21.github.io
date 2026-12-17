@@ -131,3 +131,26 @@ class FlickerDots {
     }
   }
 }
+
+class PowerUp {
+  constructor(x, y, size) {
+    this.x = x;
+    this.y = y;
+    this.size = size;
+    this.visible = false;
+  }
+
+  appear() { this.visible = true; }
+  disappear() { this.visible = false; }
+
+  show() {
+    if (!this.visible) return;
+    imageMode(CENTER);
+    image(powerUpImg, this.x, this.y, this.size, this.size);
+  }
+
+  hits(cx, cy, r) {
+    if (!this.visible) return false;
+    return dist(cx, cy, this.x, this.y) < this.size / 2 + r;
+  }
+}

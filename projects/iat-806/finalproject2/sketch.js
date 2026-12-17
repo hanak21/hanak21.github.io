@@ -18,6 +18,12 @@ const R = 10;
 const START_X = 60;
 const START_Y = 460;
 
+let powerUp;
+let powerUpImg;
+let shieldUntil = 0;
+let powerUpAppearAt = 0;
+const SHIELD_MS = 5000;
+
 const WALLS = [
   [0, 0, 560, 40], [600, 0, 40, 40], [0, 0, 40, 480], [600, 40, 40, 440],
   [0, 440, 40, 40], [80, 440, 560, 40],
@@ -36,6 +42,7 @@ function preload() {
   fireflyImg = loadImage("firefly.jpg");
   frogImg = loadImage("frog.jpg");
   sparkleSound = new Audio("sparkle.mp3");
+  powerUpImg = loadImage("powerup.png");
 }
 
 function setup() {
@@ -45,6 +52,8 @@ createCanvas(640, 480).parent("game");
   obstacles = new ObstacleManager([[140, 120], [380, 220], [300, 300]], 30);
   dots = new FlickerDots(WALLS, 60);
   started = true;
+  powerUp = new PowerUp(540, 200, 30);
+powerUpAppearAt = millis() + 5000;
 
 classifier.classifyStart(gotResult);
 }
@@ -56,6 +65,9 @@ function resetGame() {
   lastMove = millis();
   lastCommand = "";
   won = false;
+  shieldUntil = 0;
+powerUpAppearAt = millis() + 5000;
+if (powerUp) powerUp.disappear();
 }
 
 function mousePressed() {
@@ -94,10 +106,10 @@ function gotResult(results) {
   y = constrain(y + dy, R, height - R);
   playSparkle();
 
-if (touchesWall(x, y) || obstacles.hits(x, y, R)) {
+if (touchesWall(x, y) || (!isShielded() && obstacles.hits(x, y, R))) {
   gameOver = true;
 } else if (y < 40) {
-  won = true; 
+  won = true;
 }
 }
 
@@ -129,6 +141,14 @@ obstacles.show();
   imageMode(CENTER);
 image(fireflyImg, x, y, 30, 30);
 
+if (isShielded()) {
+  noFill();
+  stroke(120, 220, 255, 220);
+  strokeWeight(3);
+  circle(x, y, 44);
+  noStroke();
+}
+
   fill(255);
   textSize(14);
   textAlign(LEFT, BASELINE);
@@ -136,6 +156,22 @@ image(fireflyImg, x, y, 30, 30);
 
 if (gameOver) drawOverlay("GAME OVER", "Start Again");
 if (won) drawOverlay("Congratulations,\nyou win!", "Play Again");
+
+if (!gameOver && !won) {
+  obstacles.update();
+
+  if (powerUpAppearAt && millis() > powerUpAppearAt) {
+    powerUp.appear();
+    powerUpAppearAt = 0;
+  }
+  if (powerUp.hits(x, y, R)) {
+    powerUp.disappear();
+    shieldUntil = millis() + SHIELD_MS;
+  }
+  if (!isShielded() && obstacles.hits(x, y, R)) gameOver = true;
+}
+obstacles.show();
+powerUp.show();
 }
 
 function drawOverlay(title, buttonText) {
@@ -172,4 +208,8 @@ function drawFlag() {
   triangle(568, 4, 594, 12, 568, 20);
   fill(255, 215, 0);
   circle(568, 4, 6);
+}
+
+function isShielded() {
+  return millis() < shieldUntil;
 }
