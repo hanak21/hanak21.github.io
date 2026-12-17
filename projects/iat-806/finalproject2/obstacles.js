@@ -154,3 +154,108 @@ class PowerUp {
     return dist(cx, cy, this.x, this.y) < this.size / 2 + r;
   }
 }
+
+
+class Alligator {
+  constructor(walls, startX, startY, speed = 15) {
+    this.startX = startX;
+    this.startY = startY;
+    this.speed = speed; 
+    this.blocked = new Set();
+    for (const [wx, wy, ww, wh] of walls) {
+      for (let i = Math.floor(wx / 40); i < Math.ceil((wx + ww) / 40); i++) {
+        for (let j = Math.floor(wy / 40); j < Math.ceil((wy + wh) / 40); j++) {
+          this.blocked.add(i + "," + j);
+        }
+      }
+    }
+    this.reset();
+  }
+
+  reset() {
+    this.active = false;
+    this.x = this.startX;
+    this.y = this.startY;
+    this.next = null;
+    this.angle = 0;
+  }
+
+  spawn() {
+    this.active = true;
+    this.x = this.startX;
+    this.y = this.startY;
+    this.next = null;
+  }
+
+  open(i, j) {
+    return i >= 0 && j >= 0 && i < 16 && j < 12 && !this.blocked.has(i + "," + j);
+  }
+
+  nextStep(tx, ty) {
+    const start = [Math.floor(this.x / 40), Math.floor(this.y / 40)];
+    const goal = [Math.floor(tx / 40), Math.floor(ty / 40)];
+    const key = (c) => c[0] + "," + c[1];
+    if (key(start) === key(goal)) return null;
+
+    const prev = { [key(start)]: null };
+    const queue = [start];
+    while (queue.length) {
+      const c = queue.shift();
+      if (key(c) === key(goal)) break;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const n = [c[0] + dx, c[1] + dy];
+        if (this.open(n[0], n[1]) && !(key(n) in prev)) {
+          prev[key(n)] = c;
+          queue.push(n);
+        }
+      }
+    }
+    if (!(key(goal) in prev)) return null;
+
+    let c = goal;
+    while (prev[key(c)] && key(prev[key(c)]) !== key(start)) c = prev[key(c)];
+    return [c[0] * 40 + 20, c[1] * 40 + 20];
+  }
+
+  update(tx, ty) {
+    if (!this.active) return;
+    if (!this.next) this.next = this.nextStep(tx, ty);
+    if (!this.next) return;
+
+    const d = dist(this.x, this.y, this.next[0], this.next[1]);
+    const stepPx = (this.speed * deltaTime) / 1000;
+    this.angle = atan2(this.next[1] - this.y, this.next[0] - this.x);
+    if (d <= stepPx) {
+      this.x = this.next[0];
+      this.y = this.next[1];
+      this.next = null;
+    } else {
+      this.x += ((this.next[0] - this.x) / d) * stepPx;
+      this.y += ((this.next[1] - this.y) / d) * stepPx;
+    }
+  }
+
+  hits(cx, cy, r) {
+    return this.active && dist(cx, cy, this.x, this.y) < 18 + r;
+  }
+
+  show() {
+    if (!this.active) return;
+    push();
+    translate(this.x, this.y);
+    rotate(this.angle);
+    noStroke();
+    fill(40, 110, 50);
+    ellipse(0, 0, 44, 20);        
+    triangle(-20, 0, -34, -5, -34, 5);
+    fill(60, 140, 70);
+    ellipse(20, 0, 20, 14);     
+    fill(255);
+    circle(24, -4, 5);
+    circle(24, 4, 5);
+    fill(0);
+    circle(25, -4, 2);
+    circle(25, 4, 2);
+    pop();
+  }
+}

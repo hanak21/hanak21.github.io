@@ -26,7 +26,11 @@ const START_Y = 460;
 const SHIELD_MS = 5000;
 const POWERUP_SPOTS = [[300, 180], [340, 380]];
 const POWERUP_EVERY = 7000;
-const POWERUP_LASTS = 5000;
+const POWERUP_LASTS = 15000;
+
+let gator;
+let gatorAppearAt = 0;
+const GATOR_DELAY = 8000;
 
 const WALLS = [
   [0, 0, 560, 40], [600, 0, 40, 40], [0, 0, 40, 480], [600, 40, 40, 440],
@@ -54,6 +58,7 @@ function setup() {
   obstacles = new ObstacleManager([[140, 120], [380, 220], [300, 300]], 30);
   dots = new FlickerDots(WALLS, 60);
   powerUps = POWERUP_SPOTS.map(([px, py]) => new PowerUp(px, py, 30));
+  gator = new Alligator(WALLS, START_X, START_Y);
   resetGame();
   started = true;
   classifier.classifyStart(gotResult);
@@ -68,6 +73,8 @@ function resetGame() {
   shieldUntil = 0;
   if (obstacles && obstacles.reset) obstacles.reset();
   if (powerUps.length) resetPowerUps();
+  gatorAppearAt = 0;
+if (gator) gator.reset();
 }
 
 function resetPowerUps() {
@@ -123,6 +130,7 @@ function gotResult(results) {
   if (word === lastCommand && millis() - lastCommandTime < 1000) return;
   lastCommand = word;
   lastCommandTime = millis();
+  if (gatorAppearAt === 0 && !gator.active) gatorAppearAt = millis() + GATOR_DELAY;
 
   x = constrain(x + dx, R, width - R);
   y = constrain(y + dy, R, height - R);
@@ -153,13 +161,21 @@ function draw() {
   dots.show();
   drawFlag();
 
-  if (!gameOver && !won) {
-    obstacles.update();
-    updatePowerUps();
-    if (!isShielded() && obstacles.hits(x, y, R)) gameOver = true;
+if (!gameOver && !won) {
+  obstacles.update();
+  updatePowerUps();
+
+  if (gatorAppearAt && !gator.active && millis() > gatorAppearAt) gator.spawn();
+  gator.update(x, y);
+
+  if (!isShielded() && (obstacles.hits(x, y, R) || gator.hits(x, y, R))) {
+    gameOver = true;
   }
-  obstacles.show();
-  powerUps.forEach((p) => p.show());
+}
+obstacles.show();
+powerUps.forEach((p) => p.show());
+gator.show();
+
 
   imageMode(CENTER);
   image(fireflyImg, x, y, 30, 30);
