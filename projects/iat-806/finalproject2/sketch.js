@@ -23,6 +23,10 @@ let powerUpImg;
 let shieldUntil = 0;
 let powerUpAppearAt = 0;
 const SHIELD_MS = 5000;
+const POWERUP_EVERY = 7000;  
+const POWERUP_LASTS = 4000; 
+let powerUpHideAt = 0;
+
 
 const WALLS = [
   [0, 0, 560, 40], [600, 0, 40, 40], [0, 0, 40, 480], [600, 40, 40, 440],
@@ -56,6 +60,7 @@ createCanvas(640, 480).parent("game");
 powerUpAppearAt = millis() + 5000;
 
 classifier.classifyStart(gotResult);
+powerUpAppearAt = millis() + 2000;
 }
 
 function resetGame() {
@@ -66,7 +71,7 @@ function resetGame() {
   lastCommand = "";
   won = false;
   shieldUntil = 0;
-powerUpAppearAt = millis() + 5000;
+powerUpAppearAt = millis() + 2000;
 if (powerUp) powerUp.disappear();
 }
 
@@ -156,22 +161,30 @@ if (isShielded()) {
 
 if (gameOver) drawOverlay("GAME OVER", "Start Again");
 if (won) drawOverlay("Congratulations,\nyou win!", "Play Again");
-
 if (!gameOver && !won) {
   obstacles.update();
 
-  if (powerUpAppearAt && millis() > powerUpAppearAt) {
+
+  if (millis() > powerUpAppearAt) {
     powerUp.appear();
-    powerUpAppearAt = 0;
+    powerUpHideAt = millis() + POWERUP_LASTS;
+    powerUpAppearAt = millis() + POWERUP_EVERY;
   }
+
+
+  if (powerUp.visible && millis() > powerUpHideAt) powerUp.disappear();
+
+
   if (powerUp.hits(x, y, R)) {
     powerUp.disappear();
     shieldUntil = millis() + SHIELD_MS;
   }
+
   if (!isShielded() && obstacles.hits(x, y, R)) gameOver = true;
 }
 obstacles.show();
 powerUp.show();
+
 }
 
 function drawOverlay(title, buttonText) {
