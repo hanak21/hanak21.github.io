@@ -30,7 +30,7 @@ const POWERUP_LASTS = 15000;
 
 let gator;
 let gatorAppearAt = 0;
-const GATOR_DELAY = 8000;
+const GATOR_DELAY = 10000;
 
 const WALLS = [
   [0, 0, 560, 40], [600, 0, 40, 40], [0, 0, 40, 480], [600, 40, 40, 440],
