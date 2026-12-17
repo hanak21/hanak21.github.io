@@ -18,14 +18,16 @@ const R = 10;
 const START_X = 60;
 const START_Y = 460;
 
-let powerUp;
+
 let powerUpImg;
-let shieldUntil = 0;
-let powerUpAppearAt = 0;
 const SHIELD_MS = 5000;
-const POWERUP_EVERY = 7000;  
-const POWERUP_LASTS = 4000; 
-let powerUpHideAt = 0;
+
+let powerUps = [];
+let powerUpAppearAt = [0, 0];
+let powerUpHideAt = [0, 0];
+const POWERUP_SPOTS = [[300, 180], [340, 380]];
+const POWERUP_EVERY = 7000;
+const POWERUP_LASTS = 5000;
 
 
 const WALLS = [
@@ -56,8 +58,8 @@ createCanvas(640, 480).parent("game");
   obstacles = new ObstacleManager([[140, 120], [380, 220], [300, 300]], 30);
   dots = new FlickerDots(WALLS, 60);
   started = true;
-  powerUp = new PowerUp(540, 200, 30);
-powerUpAppearAt = millis() + 5000;
+ powerUps = POWERUP_SPOTS.map(([px, py]) => new PowerUp(px, py, 30));
+resetPowerUps();
 
 classifier.classifyStart(gotResult);
 powerUpAppearAt = millis() + 2000;
@@ -70,9 +72,8 @@ function resetGame() {
   lastMove = millis();
   lastCommand = "";
   won = false;
-  shieldUntil = 0;
-powerUpAppearAt = millis() + 2000;
-if (powerUp) powerUp.disappear();
+shieldUntil = 0;
+if (powerUps.length) resetPowerUps();
 }
 
 function mousePressed() {
@@ -139,9 +140,12 @@ function draw() {
 
 if (!gameOver && !won) {
   obstacles.update();
-  if (obstacles.hits(x, y, R)) gameOver = true;
+  updatePowerUps();
+  if (!isShielded() && obstacles.hits(x, y, R)) gameOver = true;
 }
 obstacles.show();
+powerUps.forEach((p) => p.show()); 
+
 
   imageMode(CENTER);
 image(fireflyImg, x, y, 30, 30);
@@ -185,6 +189,7 @@ if (!gameOver && !won) {
 obstacles.show();
 powerUp.show();
 
+
 }
 
 function drawOverlay(title, buttonText) {
@@ -225,4 +230,28 @@ function drawFlag() {
 
 function isShielded() {
   return millis() < shieldUntil;
+}
+
+function resetPowerUps() {
+  powerUps.forEach((p) => p.disappear());
+  powerUpAppearAt = [millis() + 2000, millis() + 5500];
+  powerUpHideAt = [0, 0];
+}
+
+function updatePowerUps() {
+  for (let i = 0; i < powerUps.length; i++) {
+    const p = powerUps[i];
+
+    if (millis() > powerUpAppearAt[i]) {
+      p.appear();
+      powerUpHideAt[i] = millis() + POWERUP_LASTS;
+      powerUpAppearAt[i] = millis() + POWERUP_EVERY;
+    }
+    if (p.visible && millis() > powerUpHideAt[i]) p.disappear();
+
+    if (p.hits(x, y, R)) {
+      p.disappear();
+      shieldUntil = millis() + SHIELD_MS;
+    }
+  }
 }
