@@ -17,12 +17,10 @@ let powerUps = [];
 let powerUpAppearAt = [0, 0];
 let powerUpHideAt = [0, 0];
 let shieldUntil = 0;
-
 const STEP = 40;
 const R = 10;
 const START_X = 60;
 const START_Y = 460;
-
 const SHIELD_MS = 5000;
 const POWERUP_SPOTS = [[300, 180], [340, 380]];
 const POWERUP_EVERY = 7000;
@@ -93,7 +91,6 @@ function updatePowerUps() {
       powerUpAppearAt[i] = millis() + POWERUP_EVERY;
     }
     if (p.visible && millis() > powerUpHideAt[i]) p.disappear();
-
     if (p.hits(x, y, R)) {
       p.disappear();
       shieldUntil = millis() + SHIELD_MS;
@@ -200,7 +197,6 @@ gator.show();
 function drawOverlay(title, buttonText) {
   fill(0, 180);
   rect(0, 0, width, height);
-
   fill(255);
   textAlign(CENTER, CENTER);
   textSize(44);
